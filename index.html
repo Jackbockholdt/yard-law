@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0c0e11">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>YARD LAW — A Prison Board Game</title>
-  <!-- YARD-LAW-SIMPLE-PHONE-V1 -->
+  <!-- YARD-LAW-ACTION-V3 -->
   <style>
-/* YARD-LAW-SIMPLE-PHONE-V1 */
+/* YARD-LAW-ACTION-V3 */
 :root {
   --bg: #0c0e11;
   --bg-2: #14181f;
@@ -213,15 +213,27 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
 .stat.heat .val { color: var(--heat); }
 .stat.heat.hot { box-shadow: inset 0 0 0 1px var(--heat); }
 .stat.stamps .val { color: var(--stamp); font-size: 14px; letter-spacing: .04em; }
-#btn-rules {
+.hud-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   width: 42px;
+}
+#btn-rules, #btn-sound {
+  width: 42px;
+  height: 26px;
+  min-height: 26px;
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--gold-2);
-  border-radius: 10px;
+  border-radius: 8px;
   font-weight: 800;
-  font-size: 18px;
+  font-size: 14px;
+  padding: 0;
+  line-height: 1;
 }
+#btn-sound { font-size: 13px; letter-spacing: 0; }
+#btn-sound.off { color: var(--muted); }
 
 #board-wrap {
   flex: 1 1 auto;
@@ -540,9 +552,100 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
 .screen[hidden] { display: none !important; }
 #custom-list { margin: 0 0 16px; }
 
+/* v3 juice */
+#race-bar {
+  display: none;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, #3a2410, #2c2616 40%, #1a1406);
+  border-bottom: 1px solid var(--gold-dk);
+  color: var(--gold-2);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#race-bar.show { display: block; }
+#play-card {
+  display: none;
+  margin: 0 0 8px;
+  min-height: 44px;
+  height: auto;
+  background: var(--panel);
+  color: var(--gold-2);
+  border: 1px solid var(--gold-dk);
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  width: 100%;
+}
+#play-card.show { display: flex; align-items: center; justify-content: center; }
+#float-layer {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  overflow: hidden;
+}
+.floater {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, 0);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: .04em;
+  text-shadow: 0 2px 0 #000;
+  animation: floatUp 1.05s ease-out forwards;
+  white-space: nowrap;
+}
+.floater.cash { color: var(--cash); }
+.floater.heat { color: var(--heat); }
+.floater.cool { color: var(--respect); }
+.floater.bad { color: #ff8d6a; }
+.floater.respect { color: var(--respect); }
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(.92); }
+  18% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -48px) scale(1); }
+}
+html, body { overflow-x: hidden; }
+#board-wrap { overflow: hidden; }
+#board-wrap.shake { animation: shakeSoft .35s linear; }
+#board-wrap.shake-hard { animation: shakeHard .5s linear; }
+@keyframes shakeSoft {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes shakeHard {
+  0%,100% { transform: translateX(0); }
+  10% { transform: translateX(-7px); }
+  20% { transform: translateX(7px); }
+  30% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  50% { transform: translateX(-4px); }
+  60% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
+}
+.faceoff-kicker { color: var(--gold-2); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-size: 12px; }
+.choice .sub { display: block; font-size: 11px; font-weight: 650; letter-spacing: 0; text-transform: none; opacity: .8; margin-top: 2px; }
+.dilemma .opt { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+#screen-game, #hud, #dock, #board-wrap { max-width: 100%; }
+
   </style>
 </head>
-<body data-build="simple-phone-v1">
+<body data-build="action-v3">
   <section id="screen-start" class="screen on">
     <div class="kicker">Prison Board · Jack Bockholdt</div>
     <h1>YARD LAW</h1>
@@ -554,7 +657,7 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     </div>
     <button type="button" id="play-now" class="cta primary" data-testid="play-now">PLAY NOW (1v1 Quick Game vs Bot)</button>
     <button type="button" id="custom-players" class="cta ghost" data-testid="custom-players">Custom Players (2–6)</button>
-    <p class="fine">A 10-minute prison-yard game. One obvious button every turn.</p>
+    <p class="fine">A 10-minute prison-yard game. Face off with rivals, play action cards, and pick your risks.</p>
   </section>
 
   <section id="screen-custom" class="screen" hidden>
@@ -579,8 +682,12 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
       <div class="stat respect"><div class="lbl">Respect</div><div class="val" id="hud-respect">0</div></div>
       <div class="stat heat"><div class="lbl">Heat</div><div class="val" id="hud-heat">0/10</div></div>
       <div class="stat stamps"><div class="lbl">Stamps</div><div class="val" id="hud-stamps">0/3</div></div>
-      <button type="button" id="btn-rules" data-testid="rules-btn" aria-label="Rules">?</button>
+      <div class="hud-btns">
+        <button type="button" id="btn-rules" data-testid="rules-btn" aria-label="Rules">?</button>
+        <button type="button" id="btn-sound" data-testid="sound-btn" aria-label="Sound off">🔇</button>
+      </div>
     </header>
+    <div id="race-bar" hidden data-testid="race-bar"></div>
     <div id="board-wrap">
       <div id="board" aria-label="Yard Law board"></div>
     </div>
@@ -590,6 +697,7 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
       <div class="dice-row" aria-hidden="true"><span class="die" id="die-a">1</span><span class="die" id="die-b">1</span></div>
       <div id="hand-mini"></div>
       <p id="cta-hint"></p>
+      <button type="button" id="play-card" class="play-card" data-testid="play-card" hidden>Play Card (0)</button>
       <button type="button" id="primary-cta" class="cta primary" data-testid="primary-cta" disabled>ROLL DICE</button>
       <button type="button" id="secondary-cta">Skip</button>
     </footer>
@@ -621,7 +729,10 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
         <li>Earn all 3 Clean Paper Stamps: Yard, Commissary, and Block.</li>
         <li>Step through the Parole Gate and reach Walk Out Free with at least $10 Cash.</li>
         <li>If your Heat hits 10 — or you drop to $0 Cash — you are Busted back to Intake with $2.</li>
-        <li>Hustle, Contraband, and Lockdown cards change the yard. Read the card, then tap the big button.</li>
+        <li>On key spaces, pick Play It Safe or Run the Hustle — bigger payoff, more Heat.</li>
+        <li>Land on or pass a rival to trigger a Rival Face-Off. They will come at you too.</li>
+        <li>Hold up to 3 Action Cards and tap Play Card to ambush someone before you roll.</li>
+        <li>Hustle, Contraband, and Lockdown cards still change the yard. Read the card, then tap the big button.</li>
       </ul>
       <button type="button" id="rules-close" class="cta primary">Got it</button>
     </div>
@@ -640,8 +751,10 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     </div>
   </div>
 
+  <div id="float-layer" aria-hidden="true"></div>
+
   <script>
-/* YARD-LAW-SIMPLE-PHONE-V1 */
+/* YARD-LAW-ACTION-V3 */
 (function () {
   "use strict";
 
@@ -748,6 +861,13 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     { type: "false_alarm", name: "False Alarm", text: "Plant the Siren on a side you choose. The first player there this round acts free.", side: "CHOOSE_FREE" }
   ];
 
+  const ACTION_TYPES = [
+    { type: "snitch_tip", name: "Snitch Tip", text: "Plant a tip on a rival: they take +3 Heat." },
+    { type: "guard_favor", name: "Guard Favor", text: "Call in a favor and drop −3 Heat." },
+    { type: "double_roll", name: "Double Roll", text: "Roll two totals this turn and keep the better one." },
+    { type: "commissary_raid", name: "Commissary Raid", text: "Ambush a rival and steal $4 Cash." }
+  ];
+
   const state = {
     players: [], current: 0, turn: 0, phase: "setup", suddenDeath: false,
     kingpin: null, lockdown: { side: null, expiresAt: null, freeAct: false },
@@ -755,7 +875,7 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     discards: { hustle: [], contraband: [], lockdown: [] },
     dice: [1, 1], dest: null, doubles: false, moveKind: "outer", winner: null,
     busy: false, setupCount: 2, banner: "Tap PLAY NOW for a quick 1v1 against a bot.",
-    bannerKind: "", tourStep: 0, humanId: "p0"
+    bannerKind: "", tourStep: 0, humanId: "p0", pickBetterRoll: false, soundOn: false
   };
   let modalResolver = null;
   let dockHandler = null;
@@ -813,12 +933,18 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
       const src = LOCKDOWN_TYPES.find((l) => l.type === t);
       lockdown.push({ id: uid("l"), deck: "lockdown", type: src.type, name: src.name, text: src.text, side: src.side });
     });
+    const action = [];
+    ACTION_TYPES.forEach((a) => {
+      for (let i = 0; i < 3; i++) action.push({ id: uid("a"), deck: "action", type: a.type, name: a.name, text: a.text });
+    });
     state.decks.hustle = shuffle(hustle);
     state.decks.contraband = shuffle(contraband);
     state.decks.lockdown = shuffle(lockdown);
+    state.decks.action = shuffle(action);
     state.discards.hustle = [];
     state.discards.contraband = [];
     state.discards.lockdown = [];
+    state.discards.action = [];
   }
   function draw(deck) {
     if (!state.decks[deck].length) {
@@ -830,16 +956,35 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
   }
   function discardCard(card) { if (card) state.discards[card.deck].push(card); }
   function giveCard(p, card) { if (card && p) p.hand.push(card); }
+  function giveAction(p, card) {
+    if (!card || !p) return null;
+    p.actions = p.actions || [];
+    if (p.actions.length >= 3) {
+      const old = p.actions.shift();
+      discardCard(old);
+    }
+    p.actions.push(card);
+    return card;
+  }
+  function drawAction(p) {
+    const c = draw("action");
+    if (c) giveAction(p, c);
+    return c;
+  }
+
 
   function addCash(p, n) {
     if (!p || p.eliminated || n <= 0) return;
     p.cred += n;
+    juiceFloat(p, "+$" + n, "cash");
+    sfx("cash");
     updateKingpin();
   }
   function loseCash(p, n, why) {
     if (!p || p.eliminated || n <= 0) return 0;
     const taken = Math.min(p.cred, n);
     p.cred -= taken;
+    if (taken) juiceFloat(p, "-$" + taken, "bad");
     updateKingpin();
     if (p.cred <= 0) bust(p, why || "no cash left");
     return taken;
@@ -849,6 +994,11 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     const taken = Math.min(from.cred, n);
     from.cred -= taken;
     to.cred += taken;
+    if (taken) {
+      juiceFloat(to, "+$" + taken, "cash");
+      juiceFloat(from, "-$" + taken, "bad");
+      sfx("cash");
+    }
     addRespect(to, 1);
     updateKingpin();
     if (from.cred <= 0) bust(from, why || "cleaned out");
@@ -857,6 +1007,7 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
   function payExact(p, n, why) {
     if (!p || p.cred < n) return false;
     p.cred -= n;
+    juiceFloat(p, "-$" + n, "bad");
     updateKingpin();
     if (p.cred <= 0) bust(p, why);
     return true;
@@ -864,15 +1015,21 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
   function addHeat(p, n, why) {
     if (!p || p.eliminated || n <= 0) return;
     p.heat = Math.min(10, (p.heat || 0) + n);
+    juiceFloat(p, "+" + n + " HEAT", "heat");
+    if (n >= 2) shakeScreen("soft");
+    else sfx("heat");
     if (p.heat >= 10) bust(p, why || "Heat hit 10");
   }
   function coolHeat(p, n) {
     if (!p) return;
+    const cut = Math.min(p.heat || 0, n || 1);
     p.heat = Math.max(0, (p.heat || 0) - (n || 1));
+    if (cut) juiceFloat(p, "-" + cut + " HEAT", "cool");
   }
   function addRespect(p, n) {
     if (!p || p.eliminated || n <= 0) return;
     p.respect = (p.respect || 0) + n;
+    juiceFloat(p, "+" + n + " REP", "respect");
   }
 
   function bust(p, why) {
@@ -881,6 +1038,7 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     const cashBust = p.cred <= 0;
     if (!heatBust && !cashBust) return;
     p._justBusted = true;
+    shakeScreen("hard");
     if (state.suddenDeath) {
       p.eliminated = true;
       p.hand.slice().forEach((c) => discardCard(c));
@@ -1151,6 +1309,154 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     render();
   }
 
+
+  let audioCtx = null;
+  let floaterN = 0;
+  try { state.soundOn = localStorage.getItem("yl-sound-on") === "1"; } catch (e) {}
+
+  function sfx(kind) {
+    if (!state.soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const t = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      const map = {
+        tap: [420, 0.05, 0.04],
+        dice: [180, 0.07, 0.06],
+        cash: [660, 0.09, 0.05],
+        heat: [140, 0.1, 0.05],
+        card: [520, 0.08, 0.05],
+        bust: [70, 0.22, 0.09],
+        shake: [110, 0.12, 0.06]
+      };
+      const [freq, dur, vol] = map[kind] || map.tap;
+      o.type = kind === "bust" || kind === "dice" || kind === "shake" ? "square" : "sine";
+      o.frequency.setValueAtTime(freq, t);
+      if (kind === "cash") o.frequency.exponentialRampToValueAtTime(880, t + dur);
+      if (kind === "dice") o.frequency.exponentialRampToValueAtTime(90, t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.start(t); o.stop(t + dur + 0.01);
+    } catch (e) {}
+  }
+  function toggleSound() {
+    state.soundOn = !state.soundOn;
+    try { localStorage.setItem("yl-sound-on", state.soundOn ? "1" : "0"); } catch (e) {}
+    renderSoundBtn();
+    if (state.soundOn) sfx("tap");
+  }
+  function renderSoundBtn() {
+    const b = $("#btn-sound");
+    if (!b) return;
+    b.textContent = state.soundOn ? "🔊" : "🔇";
+    b.classList.toggle("off", !state.soundOn);
+    b.setAttribute("aria-label", state.soundOn ? "Sound on" : "Sound off");
+  }
+  function juiceFloat(p, text, kind) {
+    const layer = $("#float-layer");
+    if (!layer) return;
+    if (p && you() && p.id !== you().id && !(currentPlayer() && currentPlayer().id === p.id)) {
+      /* still show, slightly offset */
+    }
+    const el = document.createElement("div");
+    el.className = "floater " + (kind || "");
+    el.textContent = text;
+    floaterN = (floaterN + 1) % 5;
+    el.style.top = (38 + floaterN * 6) + "%";
+    el.style.left = (44 + (floaterN % 3) * 6) + "%";
+    layer.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1100);
+  }
+  function shakeScreen(kind) {
+    const hard = kind === "hard";
+    const el = $("#board-wrap") || document.body;
+    el.classList.remove("shake", "shake-hard");
+    void el.offsetWidth;
+    el.classList.add(hard ? "shake-hard" : "shake");
+    sfx(hard ? "bust" : "shake");
+    setTimeout(function () { el.classList.remove("shake", "shake-hard"); }, hard ? 520 : 380);
+  }
+
+  function rivalsAt(pos, actor) {
+    return livingPlayers().filter((x) => x.id !== actor.id && x.parole === 0 && x.pos === pos && !allianceBetween(actor, x));
+  }
+  function botFaceOffPick(actor, rival) {
+    if ((rival.heat || 0) >= 7) return "plant";
+    if ((actor.heat || 0) >= 7) return "deal";
+    if (rival.cred >= 3 && actor.cred < 10) return "tax";
+    if ((actor.heat || 0) >= 4) return "deal";
+    return (rival.heat || 0) >= 4 ? "plant" : "tax";
+  }
+  async function rivalFaceOff(actor, rival, why) {
+    if (!actor || !rival || actor.eliminated || rival.eliminated || state.winner) return;
+    if (allianceBetween(actor, rival)) return;
+    const whyText = why === "land"
+      ? esc(actor.name) + " landed on the same space as " + esc(rival.name) + "."
+      : esc(actor.name) + " passed " + esc(rival.name) + " in the yard.";
+    const pick = await showModal({
+      title: "RIVAL FACE-OFF",
+      html: '<p class="faceoff-kicker">' + whyText + "</p><p>What do you do to <strong>" + esc(rival.name) + "</strong>?</p>",
+      actor: actor,
+      botPick: function () { return botFaceOffPick(actor, rival); },
+      actions: [
+        { label: "Tax / Shakedown Rival", value: "tax", primary: true },
+        { label: "Cut a Deal", value: "deal" },
+        { label: "Plant Contraband (Sabotage)", value: "plant" }
+      ]
+    });
+    await resolveFaceOff(actor, rival, pick);
+  }
+  async function resolveFaceOff(actor, rival, pick) {
+    if (pick === "deal") {
+      addCash(actor, 2); addCash(rival, 2);
+      coolHeat(actor, 1); coolHeat(rival, 1);
+      setBanner("<strong>" + esc(actor.name) + "</strong> cut a deal with " + esc(rival.name) + " — both gain +$2 Cash and −1 Heat.", "good");
+      render();
+      return;
+    }
+    if (pick === "plant") {
+      addHeat(rival, 3, "planted contraband");
+      addRespect(actor, 1);
+      setBanner("<strong>" + esc(actor.name) + "</strong> planted contraband on " + esc(rival.name) + " — " + esc(rival.name) + " takes +3 Heat!", "warn");
+      render();
+      return;
+    }
+    if (pick !== "tax") { render(); return; }
+    addHeat(actor, 1, "shook down a rival");
+    const react = await shakedownReaction(actor, rival);
+    if (react === "pay") {
+      const n = stealCash(rival, actor, 2, "rival shakedown");
+      setBanner("<strong>" + esc(actor.name) + "</strong> shook down " + esc(rival.name) + " for $" + n + ". " + esc(actor.name) + " takes +1 Heat.", "warn");
+    } else {
+      addHeat(rival, 2, "refused a shakedown");
+      setBanner("<strong>" + esc(actor.name) + "</strong> shook down " + esc(rival.name) + " — " + esc(rival.name) + " refused and took +2 Heat!", "warn");
+    }
+    render();
+  }
+  async function shakedownReaction(actor, rival) {
+    const canPay = rival.cred >= 2;
+    if (isHuman(rival)) {
+      return await showModal({
+        title: "Shakedown!",
+        html: "<p><strong>" + esc(actor.name) + "</strong> tried to shake you down — Pay $2 or Take +2 Heat!</p>",
+        actor: rival,
+        actions: [
+          { label: "Pay $2", value: "pay", primary: canPay, disabled: !canPay },
+          { label: "Take +2 Heat", value: "heat", primary: !canPay }
+        ]
+      });
+    }
+    if ((rival.heat || 0) >= 7 && canPay) return "pay";
+    if (!canPay) return "heat";
+    if ((rival.heat || 0) <= 4) return "heat";
+    return "pay";
+  }
+
   function describeLanding(p, dest) {
     return esc(p.name) + " landed on <strong>" + esc(spaceName(dest)) + "</strong>";
   }
@@ -1179,33 +1485,37 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
   }
 
   async function actionYard(p) {
-    const a = draw("hustle"); const b = draw("hustle");
-    addCash(p, 2);
-    if (a) giveCard(p, a);
-    if (b) giveCard(p, b);
-    let html = "<p>" + describeLanding(p, 1) + " — earned +$2 Cash and drew 2 Hustle cards.</p>";
-    if (a) html += '<div class="card-face hustle"><div class="k">Hustle</div><h3>' + esc(a.name) + "</h3><p>" + esc(a.text) + "</p></div>";
-    if (b) html += '<div class="card-face hustle"><div class="k">Hustle</div><h3>' + esc(b.name) + "</h3><p>" + esc(b.text) + "</p></div>";
-    if (!p.stamps.yard) {
-      const ok = await showModal({
-        title: "The Yard",
-        html: html + "<p>Want a free <strong>Yard Stamp</strong>?</p>",
-        actor: p,
-        botPick: function () { return "stamp"; },
-        actions: [
-          { label: "Claim Yard Stamp", value: "stamp", primary: true },
-          { label: "Skip the stamp", value: "skip" }
-        ]
-      });
-      if (ok === "stamp") {
-        grantStamp(p, "yard");
-        setBanner(describeLanding(p, 1) + " — +$2 Cash, 2 Hustle cards, and a <strong>Yard Stamp</strong>!", "good");
-      } else {
-        setBanner(describeLanding(p, 1) + " — +$2 Cash and 2 Hustle cards.", "good");
-      }
+    const pick = await showModal({
+      title: "The Yard",
+      html: '<p>' + describeLanding(p, 1) + '.</p><p class="dilemma">Play it safe, or run a bigger hustle?</p>' +
+        '<p class="opt"><strong>Play It Safe</strong> — +$2 Cash, +0 Heat, draw 1 Hustle.</p>' +
+        '<p class="opt"><strong>Run the Hustle</strong> — +$5 Cash, +2 Heat, +1 Respect, draw 2 Hustle and an Action card.</p>',
+      actor: p,
+      botPick: function () { return (p.heat || 0) >= 7 ? "safe" : "hustle"; },
+      actions: [
+        { label: "Play It Safe", value: "safe", primary: (p.heat || 0) >= 7 },
+        { label: "Run the Hustle", value: "hustle", primary: (p.heat || 0) < 7 }
+      ]
+    });
+    let got = [];
+    if (pick === "hustle") {
+      addCash(p, 5);
+      addHeat(p, 2, "ran the hustle");
+      addRespect(p, 1);
+      const a = draw("hustle"); const b = draw("hustle"); const act = drawAction(p);
+      if (a) { giveCard(p, a); got.push(a.name); }
+      if (b) { giveCard(p, b); got.push(b.name); }
+      if (act) got.push(act.name);
+      setBanner(describeLanding(p, 1) + " — ran the hustle for +$5 Cash, +2 Heat" + (got.length ? ", and drew " + got.join(", ") : "") + ".", "warn");
     } else {
-      await confirmInfo("The Yard", html, p);
-      setBanner(describeLanding(p, 1) + " — +$2 Cash and 2 Hustle cards (Yard Stamp already in).", "good");
+      addCash(p, 2);
+      const a = draw("hustle");
+      if (a) { giveCard(p, a); got.push(a.name); }
+      setBanner(describeLanding(p, 1) + " — played it safe for +$2 Cash" + (got.length ? " and " + got.join(", ") : "") + ".", "good");
+    }
+    if (!p.eliminated && !p.stamps.yard) {
+      grantStamp(p, "yard");
+      setBanner((state.banner || "") + " <strong>Yard Stamp</strong> earned!", "good");
     }
     render();
   }
@@ -1244,84 +1554,93 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
   }
 
   async function actionShakedown(p, wing) {
+    shakeScreen("soft");
     const flash = await maybeFlash(p, ["alibi", "bodyguard"], "Shakedown (" + wing + ")", "An Alibi or Bodyguard cancels this shakedown.");
     if (flash) {
       setBanner(describeLanding(p, p.pos) + " — flashed a <strong>" + esc(flash.name) + "</strong> and walked the shakedown.", "good");
       render();
       return;
     }
-    const con = cardsOf(p, "contraband");
-    let choice = "pay";
-    if (con.length) {
-      const acts = con.map((c, i) => ({ label: "Drop " + c.name, value: "drop:" + c.id, primary: i === 0 }));
-      if (p.cred >= 2) acts.push({ label: "Pay $2 instead", value: "pay" });
-      else acts.push({ label: "No cash — must drop a card", value: "pay", disabled: true });
-      choice = await showModal({
-        title: "Shakedown (" + wing + ")",
-        html: "<p>" + describeLanding(p, p.pos) + ". Drop 1 Contraband or pay $2. Heat +2 either way.</p>",
-        actor: p,
-        botPick: function () { return con.length ? "drop:" + con[0].id : "pay"; },
-        actions: acts
-      });
-    } else {
-      await confirmInfo("Shakedown (" + wing + ")", "<p>" + describeLanding(p, p.pos) + ". No Contraband on you — pay $2 (or go broke). Heat +2.</p>", p);
+    const pick = await showModal({
+      title: "Shakedown (" + wing + ")",
+      html: "<p>" + describeLanding(p, p.pos) + " — the guards are on you.</p>" +
+        '<p class="opt"><strong>Lay Low</strong> — pay $2 (or drop a Contraband) and −2 Heat.</p>' +
+        '<p class="opt"><strong>Press Your Luck</strong> — roll 4–6 to walk free. Roll 1–3 and take +3 Heat plus $3 lost.</p>',
+      actor: p,
+      botPick: function () { return (p.heat || 0) >= 6 || p.cred >= 2 ? "low" : "luck"; },
+      actions: [
+        { label: "Lay Low", value: "low", primary: true },
+        { label: "Press Your Luck", value: "luck" }
+      ]
+    });
+    if (pick === "luck") {
+      const r = rollDie();
+      if (r >= 4) {
+        setBanner(describeLanding(p, p.pos) + " — pressed their luck, rolled a <strong>" + r + "</strong>, and slipped the shakedown!", "good");
+      } else {
+        loseCash(p, 3, "shakedown");
+        addHeat(p, 3, "shakedown");
+        setBanner(describeLanding(p, p.pos) + " — pressed their luck, rolled a <strong>" + r + "</strong>, lost $3 and took +3 Heat.", "warn");
+      }
+      render();
+      return;
     }
-    if (choice && String(choice).indexOf("drop:") === 0) {
-      const id = String(choice).slice(5);
-      const i = p.hand.findIndex((c) => c.id === id);
-      if (i >= 0) { const [c] = p.hand.splice(i, 1); discardCard(c); setBanner(describeLanding(p, p.pos) + " — dropped <strong>" + esc(c.name) + "</strong>. Heat +2.", "warn"); }
+    const con = cardsOf(p, "contraband");
+    if (p.cred < 2 && con.length) {
+      const c = con[0];
+      const i = p.hand.indexOf(c);
+      if (i >= 0) p.hand.splice(i, 1);
+      discardCard(c);
+      coolHeat(p, 2);
+      setBanner(describeLanding(p, p.pos) + " — laid low, dropped <strong>" + esc(c.name) + "</strong>, and cooled −2 Heat.", "good");
     } else {
       loseCash(p, 2, "shakedown");
-      setBanner(describeLanding(p, p.pos) + " — paid $2 on the shakedown. Heat +2.", "warn");
+      coolHeat(p, 2);
+      setBanner(describeLanding(p, p.pos) + " — laid low, paid $2, and cooled −2 Heat.", "good");
     }
-    addHeat(p, 2, "shakedown");
     render();
   }
 
   async function actionCommissary(p) {
-    if (p.cred < 3) {
-      await confirmInfo("The Commissary", "<p>" + describeLanding(p, 4) + " — need $3 Cash to buy. Nothing this time.</p>", p);
+    const canBuy = p.cred >= 3;
+    const pick = await showModal({
+      title: "The Commissary",
+      html: "<p>" + describeLanding(p, 4) + ".</p>" +
+        '<p class="opt"><strong>Play It Safe</strong> — spend $3 for 1 Contraband' + (canBuy ? "" : " (need $3)") + ".</p>" +
+        '<p class="opt"><strong>Run the Hustle</strong> — raid the shop: +$5 Cash, 1 Contraband, +2 Heat, +1 Respect.</p>',
+      actor: p,
+      botPick: function () { return (p.heat || 0) >= 7 ? (canBuy ? "safe" : "hustle") : "hustle"; },
+      actions: [
+        { label: "Play It Safe", value: "safe", primary: (p.heat || 0) >= 7, disabled: !canBuy },
+        { label: "Run the Hustle", value: "hustle", primary: (p.heat || 0) < 7 }
+      ].concat(canBuy ? [] : [{ label: "Walk on (no $3)", value: "skip" }])
+    });
+    if (pick === "skip" || (pick === "safe" && !canBuy)) {
       setBanner(describeLanding(p, 4) + " — needed $3 Cash to buy. Walked on.", "warn");
       render();
       return;
     }
-    const want = await showModal({
-      title: "The Commissary",
-      html: "<p>" + describeLanding(p, 4) + " — spend $3 Cash for 1 Contraband?</p>",
-      actor: p,
-      botPick: function () { return (p.cred >= 5 && cardsOf(p, "contraband").length < 2) ? "buy" : "skip"; },
-      actions: [
-        { label: "Buy Contraband for $3", value: "buy", primary: true },
-        { label: "Skip", value: "skip" }
-      ]
-    });
-    if (want !== "buy") { setBanner(describeLanding(p, 4) + " — skipped the shop.", ""); render(); return; }
-    if (!payExact(p, 3, "commissary")) return;
-    const pref = p.hand.some((c) => c.type === "alibi") ? null : "alibi";
     let card = null;
-    if (pref) {
-      const i = state.decks.contraband.findIndex((c) => c.type === pref);
-      if (i >= 0) card = state.decks.contraband.splice(i, 1)[0];
-    }
-    if (!card) card = draw("contraband");
-    if (card) giveCard(p, card);
-    let html = card ? '<div class="card-face contraband"><div class="k">Contraband</div><h3>' + esc(card.name) + "</h3><p>" + esc(card.text) + "</p></div>" : "<p>The shop was empty.</p>";
-    if (card && !p.stamps.commissary) {
-      const ok = await showModal({
-        title: "The Commissary",
-        html: html + "<p>Want a free <strong>Commissary Stamp</strong>?</p>",
-        actor: p,
-        botPick: function () { return "stamp"; },
-        actions: [
-          { label: "Claim Commissary Stamp", value: "stamp", primary: true },
-          { label: "Skip the stamp", value: "skip" }
-        ]
-      });
-      if (ok === "stamp") grantStamp(p, "commissary");
+    if (pick === "hustle") {
+      addCash(p, 5);
+      addHeat(p, 2, "commissary raid");
+      addRespect(p, 1);
+      card = draw("contraband");
     } else {
-      await confirmInfo("The Commissary", html, p);
+      if (!payExact(p, 3, "commissary")) { render(); return; }
+      const pref = p.hand.some((c) => c.type === "alibi") ? null : "alibi";
+      if (pref) {
+        const i = state.decks.contraband.findIndex((c) => c.type === pref);
+        if (i >= 0) card = state.decks.contraband.splice(i, 1)[0];
+      }
+      if (!card) card = draw("contraband");
     }
-    setBanner(describeLanding(p, 4) + " — spent $3" + (card ? " and bought <strong>" + esc(card.name) + "</strong>" : "") + (p.stamps.commissary ? " + Commissary Stamp!" : "."), "good");
+    if (card) giveCard(p, card);
+    if (card) await showCardModal(card, p, "OK");
+    if (!p.eliminated && !p.stamps.commissary) grantStamp(p, "commissary");
+    setBanner(describeLanding(p, 4) + (pick === "hustle"
+      ? " — ran the hustle for +$5 Cash, +2 Heat" + (card ? ", and " + esc(card.name) : "") + (p.stamps.commissary ? ", plus a Commissary Stamp!" : ".")
+      : " — spent $3" + (card ? " and bought <strong>" + esc(card.name) + "</strong>" : "") + (p.stamps.commissary ? " + Commissary Stamp!" : ".")), pick === "hustle" ? "warn" : "good");
     render();
   }
 
@@ -1483,27 +1802,38 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
   }
 
   async function actionBlock(p) {
-    const acts = [];
-    if (!p.stamps.block && p.cred >= 2) acts.push({ label: "Buy Block Stamp for $2", value: "stamp", primary: true });
-    const neighbors = livingPlayers().filter((x) => x.id !== p.id && x.parole === 0 && playerSide(x) === playerSide(p));
-    if (neighbors.length) acts.push({ label: "Tax your wing $1 each", value: "tax", primary: acts.length === 0 });
-    acts.push({ label: "Do nothing", value: "skip", primary: acts.length === 0 });
+    const need = !p.stamps.block;
+    const canStamp = need && p.cred >= 2;
     const pick = await showModal({
       title: "The Block",
-      html: "<p>" + describeLanding(p, 10) + " — buy a Block Stamp for $2, or tax everyone on your wing $1.</p>",
+      html: "<p>" + describeLanding(p, 10) + ".</p>" +
+        '<p class="opt"><strong>Play It Safe</strong> — ' + (need ? "buy a Block Stamp for $2" : "collect +$2 Cash") + ", +0 Heat.</p>" +
+        '<p class="opt"><strong>Run the Hustle</strong> — muscle the wing: +$5 Cash, +2 Heat, +1 Respect' + (need ? ", and take the Block Stamp" : "") + ".</p>",
       actor: p,
-      botPick: function () { return (!p.stamps.block && p.cred >= 2) ? "stamp" : (neighbors.length ? "tax" : "skip"); },
-      actions: acts
+      botPick: function () { return (p.heat || 0) >= 7 ? "safe" : "hustle"; },
+      actions: [
+        { label: "Play It Safe", value: "safe", primary: (p.heat || 0) >= 7, disabled: need && !canStamp },
+        { label: "Run the Hustle", value: "hustle", primary: (p.heat || 0) < 7 }
+      ].concat(need && !canStamp ? [{ label: "Can't pay $2 — skip safe", value: "skip" }] : [])
     });
-    if (pick === "stamp" && payExact(p, 2, "block stamp")) {
-      grantStamp(p, "block");
-      setBanner(describeLanding(p, 10) + " — bought a <strong>Block Stamp</strong> for $2.", "good");
-    } else if (pick === "tax" && neighbors.length) {
-      let total = 0;
-      neighbors.forEach((n) => { total += stealCash(n, p, 1, "block tax"); });
-      setBanner(describeLanding(p, 10) + " — taxed the wing for $" + total + ".", "good");
+    if (pick === "hustle") {
+      addCash(p, 5);
+      addHeat(p, 2, "ran the block");
+      addRespect(p, 1);
+      if (need) grantStamp(p, "block");
+      setBanner(describeLanding(p, 10) + " — muscled the block for +$5 Cash, +2 Heat" + (p.stamps.block && need ? ", and a <strong>Block Stamp</strong>" : "") + ".", "warn");
+    } else if (pick === "safe") {
+      if (need) {
+        if (payExact(p, 2, "block stamp")) {
+          grantStamp(p, "block");
+          setBanner(describeLanding(p, 10) + " — played it safe and bought a <strong>Block Stamp</strong> for $2.", "good");
+        }
+      } else {
+        addCash(p, 2);
+        setBanner(describeLanding(p, 10) + " — played it safe for +$2 Cash.", "good");
+      }
     } else {
-      setBanner(describeLanding(p, 10) + " — did nothing this time.", "");
+      setBanner(describeLanding(p, 10) + " — couldn't pay $2 for the stamp.", "warn");
     }
     render();
   }
@@ -1536,40 +1866,45 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
   }
 
   async function actionMarket(p) {
-    const hustles = cardsOf(p, "hustle");
-    if (hustles.length < 2) {
-      await confirmInfo("Black Market", "<p>" + describeLanding(p, 13) + " — need 2 Hustle cards to trade.</p>", p);
-      setBanner(describeLanding(p, 13) + " — needed 2 Hustle cards to trade.", "warn");
+    const others = livingPlayers().filter((x) => x.id !== p.id && !allianceBetween(p, x));
+    const pick = await showModal({
+      title: "Black Market",
+      html: "<p>" + describeLanding(p, 13) + " — contraband is moving.</p>" +
+        '<p class="opt"><strong>Lay Low</strong> — cool −2 Heat and stay out of it.</p>' +
+        '<p class="opt"><strong>Press Your Luck</strong> — roll 4–6 to steal $3 Cash or a card. Roll 1–3 and take +3 Heat.</p>',
+      actor: p,
+      botPick: function () { return (p.heat || 0) >= 6 ? "low" : "luck"; },
+      actions: [
+        { label: "Lay Low", value: "low", primary: (p.heat || 0) >= 6 },
+        { label: "Press Your Luck", value: "luck", primary: (p.heat || 0) < 6 }
+      ]
+    });
+    if (pick !== "luck") {
+      coolHeat(p, 2);
+      setBanner(describeLanding(p, 13) + " — laid low and cooled −2 Heat.", "good");
       render();
       return;
     }
-    const pick = await showModal({
-      title: "Black Market",
-      html: "<p>" + describeLanding(p, 13) + " — trade 2 Hustle cards for 1 Contraband or $4 Cash.</p>",
-      actor: p,
-      botPick: function () { return p.cred < 6 ? "cash" : "con"; },
-      actions: [
-        { label: "Trade 2 Hustle for $4", value: "cash", primary: true },
-        { label: "Trade 2 Hustle for Contraband", value: "con" },
-        { label: "Skip", value: "skip" }
-      ]
-    });
-    if (pick === "skip" || !pick) { setBanner(describeLanding(p, 13) + " — skipped the market.", ""); render(); return; }
-    const first = await pickCard(p, cardsOf(p, "hustle"), "Trade the first Hustle");
-    if (!first) { setBanner(describeLanding(p, 13) + " — cancelled the trade.", ""); render(); return; }
-    const i1 = p.hand.indexOf(first); if (i1 >= 0) p.hand.splice(i1, 1);
-    const second = await pickCard(p, cardsOf(p, "hustle"), "Trade the second Hustle");
-    if (!second) { p.hand.push(first); setBanner(describeLanding(p, 13) + " — cancelled the trade.", ""); render(); return; }
-    const i2 = p.hand.indexOf(second); if (i2 >= 0) p.hand.splice(i2, 1);
-    discardCard(first); discardCard(second);
-    if (pick === "con") {
-      const c = draw("contraband");
-      if (c) giveCard(p, c);
-      setBanner(describeLanding(p, 13) + " — traded 2 Hustle for <strong>" + (c ? esc(c.name) : "nothing") + "</strong>.", "good");
-      if (c) await showCardModal(c, p, "OK");
+    const r = rollDie();
+    if (r >= 4) {
+      const target = others.length ? (others.slice().sort((a, b) => b.cred - a.cred)[0]) : null;
+      if (target && target.hand.length && r === 6) {
+        const c = target.hand[randInt(target.hand.length)];
+        const i = target.hand.indexOf(c);
+        if (i >= 0) target.hand.splice(i, 1);
+        giveCard(p, c);
+        addRespect(p, 1);
+        setBanner(describeLanding(p, 13) + " — rolled a <strong>" + r + "</strong> and swiped <strong>" + esc(c.name) + "</strong> from " + esc(target.name) + ".", "good");
+      } else if (target && target.cred > 0) {
+        const n = stealCash(target, p, 3, "black market");
+        setBanner(describeLanding(p, 13) + " — rolled a <strong>" + r + "</strong> and stole $" + n + " from " + esc(target.name) + ".", "good");
+      } else {
+        addCash(p, 3);
+        setBanner(describeLanding(p, 13) + " — rolled a <strong>" + r + "</strong> and grabbed +$3 Cash off the market.", "good");
+      }
     } else {
-      addCash(p, 4);
-      setBanner(describeLanding(p, 13) + " — traded 2 Hustle for +$4 Cash.", "good");
+      addHeat(p, 3, "black market bust");
+      setBanner(describeLanding(p, 13) + " — pressed their luck, rolled a <strong>" + r + "</strong>, and took +3 Heat.", "warn");
     }
     render();
   }
@@ -1873,10 +2208,14 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
         setBanner("<strong>" + esc(p.name) + "</strong> paid $2 to act through the lockdown.", "");
       }
     }
+    if (isBot(p) && (p.actions || []).length) {
+      await maybeBotPlayAction(p);
+      if (state.winner || p.eliminated) { if (!state.winner) await endTurn(); return; }
+    }
     if (p.parole > 0) {
       setBanner("<strong>" + esc(p.name) + "</strong> is on the Parole Gate — roll to advance.", "");
     } else {
-      setBanner("<strong>" + esc(p.name) + (isBot(p) ? "</strong> (bot) is up — rolling..." : "</strong>, you're up. Tap <strong>ROLL DICE</strong>."), "");
+      setBanner("<strong>" + esc(p.name) + (isBot(p) ? "</strong> (bot) is up — rolling..." : "</strong>, you're up. Tap <strong>ROLL DICE</strong> or play a card."), "");
     }
     render();
     await waitPrimary(p, "ROLL DICE", "Tap Roll Dice to move around the yard.");
@@ -1905,23 +2244,39 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
       setTimeout(function () {
         if (dockHandler === onClick) {
           dockHandler = null;
+          if (typeof renderPlayCard === "function") renderPlayCard();
           onClick();
         }
       }, autoMs);
     }
+    if (typeof renderPlayCard === "function") renderPlayCard();
   }
   function clearDock() {
     dockHandler = null;
     const btn = $("#primary-cta");
     if (btn) { btn.disabled = true; btn.textContent = "WAIT…"; }
+    if (typeof renderPlayCard === "function") renderPlayCard();
   }
 
   async function onRoll(p) {
     if (!p || p.eliminated || state.winner) return;
-    const d1 = rollDie(); const d2 = rollDie();
-    state.dice = [d1, d2];
-    state.doubles = d1 === d2;
-    const total = d1 + d2;
+    sfx("dice");
+    function oneRoll() {
+      const a = rollDie(); const b = rollDie();
+      return { d1: a, d2: b, total: a + b, doubles: a === b };
+    }
+    let first = oneRoll();
+    if (state.pickBetterRoll) {
+      state.pickBetterRoll = false;
+      const second = oneRoll();
+      const keep = second.total > first.total ? second : first;
+      setBanner("<strong>Double Roll!</strong> " + first.total + " vs " + second.total + " — kept " + keep.total + ".", "good");
+      first = keep;
+    }
+    state.dice = [first.d1, first.d2];
+    state.doubles = first.doubles;
+    const total = first.total;
+    const d1 = first.d1, d2 = first.d2;
     renderDice();
     if (p.parole > 0) {
       setBanner("<strong>" + esc(p.name) + "</strong> rolled <strong>" + d1 + " + " + d2 + " = " + total + "</strong> on the Parole Gate.", "");
@@ -1941,7 +2296,7 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     await doMove(p, total, "roll");
     if (!state.winner && !p.eliminated) {
       if (state.doubles && p.parole === 0 && !p.skipMove) {
-        setBanner("<strong>Doubles!</strong> " + esc(p.name) + " rolls again.", "good");
+        setBanner("<strong>Doubles!</strong> Roll again.", "good");
         render();
         await waitPrimary(p, "ROLL AGAIN", "Doubles — roll one more time.");
         if (!p.eliminated && !state.winner) await onRoll(p);
@@ -1953,11 +2308,26 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
   }
 
   async function doMove(p, steps, kind) {
-    const move = destAfter(p.pos, steps);
+    const from = p.pos;
+    const move = destAfter(from, steps);
+    const passed = [];
+    const landed = [];
+    let pos = from;
+    for (let i = 0; i < steps; i++) {
+      pos = (pos + 1) % 16;
+      const here = rivalsAt(pos, p);
+      if (i < steps - 1) here.forEach((x) => passed.push(x));
+      else here.forEach((x) => landed.push(x));
+    }
     p.pos = move.dest;
     state.dest = move.dest;
     if (move.collectIntake) { addCash(p, 2); coolHeat(p, 1); }
     render();
+    const face = landed.length ? landed[0] : (passed.length ? passed[0] : null);
+    if (face && p.parole === 0 && !p.eliminated && !state.winner) {
+      await rivalFaceOff(p, face, landed.length ? "land" : "pass");
+    }
+    if (checkWin(p) || p.eliminated || state.winner) return;
     if (await offerParoleEntry(p)) return;
     await resolveSpace(p, p.pos);
   }
@@ -1973,10 +2343,87 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     await startTurn();
   }
 
+
+  async function openPlayCardModal() {
+    const p = currentPlayer();
+    if (!p || !isHuman(p) || !(p.actions || []).length || state.winner) return;
+    const acts = p.actions.map((c, i) => ({ label: c.name, value: c.id, primary: i === 0 }));
+    acts.push({ label: "Keep cards", value: "cancel" });
+    const pick = await showModal({
+      title: "Play an Action Card",
+      html: "<p>Ambush a rival or bail yourself out — then get back to the roll.</p>" +
+        p.actions.map((c) => '<div class="card-face hustle"><div class="k">Action</div><h3>' + esc(c.name) + "</h3><p>" + esc(c.text) + "</p></div>").join(""),
+      actor: p,
+      actions: acts
+    });
+    if (!pick || pick === "cancel") { render(); return; }
+    await playActionCard(p, pick);
+    render();
+  }
+  async function playActionCard(p, id) {
+    const card = (p.actions || []).find((c) => c.id === id);
+    if (!card) return;
+    const i = p.actions.indexOf(card);
+    if (i >= 0) p.actions.splice(i, 1);
+    sfx("card");
+    await showCardModal(card, p, "PLAY");
+    await resolveActionCard(p, card);
+    discardCard(card);
+    render();
+  }
+  async function resolveActionCard(p, card) {
+    if (card.type === "guard_favor") {
+      coolHeat(p, 3);
+      setBanner("<strong>" + esc(p.name) + "</strong> called in a <strong>Guard Favor</strong> — Heat −3.", "good");
+      return;
+    }
+    if (card.type === "double_roll") {
+      state.pickBetterRoll = true;
+      setBanner("<strong>" + esc(p.name) + "</strong> prepped a <strong>Double Roll</strong> — they'll keep the better total.", "good");
+      return;
+    }
+    const others = livingPlayers().filter((x) => x.id !== p.id);
+    if (!others.length) {
+      addCash(p, 2);
+      setBanner("<strong>" + esc(p.name) + "</strong> played <strong>" + esc(card.name) + "</strong> — no rival, so +$2 Cash instead.", "good");
+      return;
+    }
+    const t = await pickPlayer(p, others, card.type === "commissary_raid" ? "Raid who?" : "Snitch on who?", "steal");
+    if (!t) return;
+    if (card.type === "snitch_tip") {
+      addHeat(t, 3, "snitch tip");
+      addRespect(p, 1);
+      setBanner("<strong>" + esc(p.name) + "</strong> played a <strong>Snitch Tip</strong> — " + esc(t.name) + " takes +3 Heat!", "warn");
+      return;
+    }
+    if (card.type === "commissary_raid") {
+      const n = stealCash(t, p, 4, "commissary raid");
+      setBanner("<strong>" + esc(p.name) + "</strong> pulled a <strong>Commissary Raid</strong> and stole $" + n + " from " + esc(t.name) + ".", "good");
+    }
+  }
+  async function maybeBotPlayAction(p) {
+    const cards = p.actions || [];
+    if (!cards.length) return;
+    const heat = p.heat || 0;
+    let card = null;
+    if (heat >= 6) card = cards.find((c) => c.type === "guard_favor") || null;
+    if (!card && heat < 7) card = cards.find((c) => c.type === "snitch_tip" || c.type === "commissary_raid") || null;
+    if (!card && cards.some((c) => c.type === "double_roll")) card = cards.find((c) => c.type === "double_roll");
+    if (!card && Math.random() < 0.35) card = cards[0];
+    if (!card) return;
+    setBanner("<strong>" + esc(p.name) + "</strong> plays <strong>" + esc(card.name) + "</strong>…", "");
+    render();
+    await sleep(700);
+    await playActionCard(p, card.id);
+  }
+
   function render() {
     renderHUD();
     renderBoard();
     renderHand();
+    renderPlayCard();
+    renderRace();
+    renderSoundBtn();
     renderTurnChip();
     renderDice();
     window.__YARD_LAW__ = state;
@@ -1995,6 +2442,32 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     if (stamps) stamps.textContent = stampCount(p) + "/3";
     const heatCell = heat && heat.closest(".stat");
     if (heatCell) heatCell.classList.toggle("hot", (p.heat || 0) >= 7);
+  }
+  function renderRace() {
+    const bar = $("#race-bar");
+    if (!bar) return;
+    const racers = livingPlayers().filter((p) => stampCount(p) >= 2);
+    if (!racers.length || state.phase === "setup") {
+      bar.classList.remove("show");
+      bar.hidden = true;
+      return;
+    }
+    const bits = racers.map((p) => (p.human ? "You" : p.name) + " " + stampCount(p) + "/3 Stamps");
+    bar.textContent = "PAROLE RACE — " + bits.join(" · ") + " — first to the Gate walks!";
+    bar.hidden = false;
+    bar.classList.add("show");
+  }
+  function renderPlayCard() {
+    const btn = $("#play-card");
+    if (!btn) return;
+    const p = currentPlayer();
+    const n = (p && isHuman(p) && !state.winner) ? (p.actions || []).length : 0;
+    const waiting = !!(dockHandler);
+    const show = n > 0 && waiting;
+    btn.classList.toggle("show", show);
+    btn.hidden = !show;
+    btn.disabled = !show;
+    btn.textContent = "Play Card (" + n + ")";
   }
 
   function renderTurnChip() {
@@ -2112,7 +2585,7 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
       id: opts.id, name: opts.name, token: opts.token, human: !!opts.human,
       cred: 5, respect: 0, heat: 0, pos: 0, parole: 0, skipMove: false, eliminated: false,
       stamps: { yard: false, commissary: false, block: false },
-      hand: [], alliances: [], hotAlibi: false, hotBodyguard: false, _justBusted: false
+      hand: [], actions: [], alliances: [], hotAlibi: false, hotBodyguard: false, _justBusted: false
     };
   }
 
@@ -2130,10 +2603,12 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     state.doubles = false;
     state.winner = null;
     state.busy = false;
+    state.pickBetterRoll = false;
     state.humanId = (players.find((p) => p.human) || players[0]).id;
     players.forEach((p) => {
       const c = draw("hustle");
       if (c) giveCard(p, c);
+      drawAction(p);
     });
     updateKingpin();
     showScreen("game");
@@ -2279,7 +2754,10 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
         "<li>Earn all 3 Clean Paper Stamps: Yard, Commissary, and Block.</li>" +
         "<li>Step through the Parole Gate and reach Walk Out Free with at least $10 Cash.</li>" +
         "<li>If your Heat hits 10 — or you drop to $0 Cash — you are Busted back to Intake with $2.</li>" +
-        "<li>Hustle, Contraband, and Lockdown cards change the yard. Read the card, then tap the big button.</li>" +
+        "<li>On key spaces, pick <strong>Play It Safe</strong> or <strong>Run the Hustle</strong> — bigger payoff, more Heat.</li>" +
+        "<li>Land on or pass a rival to trigger a <strong>Rival Face-Off</strong>. They will come at you too.</li>" +
+        "<li>Hold up to 3 Action Cards and tap <strong>Play Card</strong> to ambush someone before you roll.</li>" +
+        "<li>Hustle, Contraband, and Lockdown cards still change the yard. Read the card, then tap the big button.</li>" +
         "</ol>",
       actions: [{ label: "Got it", value: true, primary: true }]
     });
@@ -2316,6 +2794,10 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
       fn();
     });
     if (rules) rules.addEventListener("click", showRules);
+    const sound = $("#btn-sound");
+    if (sound) sound.addEventListener("click", toggleSound);
+    const playCard = $("#play-card");
+    if (playCard) playCard.addEventListener("click", function () { openPlayCardModal(); });
     if (rematch) rematch.addEventListener("click", function () {
       $("#victory-overlay").hidden = true;
       showScreen("start");
@@ -2336,6 +2818,7 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
     bindUI();
     showScreen("start");
     setBanner("Earn 3 Clean Paper Stamps & walk out the Parole Gate before your Heat hits 10.", "");
+    renderSoundBtn();
     window.__YARD_LAW__ = state;
     window.__YL_FORCE_DICE__ = forceDice;
   });
