@@ -1488,7 +1488,7 @@ html, body { overflow-x: hidden; }
       addRespect(actor, 2);
       actor.skipMove = true;
       addHeat(actor, 2, "Chow Line Beef");
-      setBanner("Lockdown — <strong>Chow Line Beef</strong>. " + esc(actor.name) + " lands in the infirmary: +2 Respect, +2 Heat, and skips the next move.", "warn");
+      setBanner("Lockdown — <strong>Chow Line Beef</strong>. " + esc(actor.name) + " ends up in the infirmary: +2 Respect, +2 Heat, and the next move is skipped.", "warn");
     } else if (card.type === "tactical_sweep") {
       const hit = [];
       livingPlayers().forEach((p) => {
@@ -2359,7 +2359,7 @@ html, body { overflow-x: hidden; }
       if (r <= 2) {
         p.skipMove = true;
         addHeat(p, 3, "Hooch Run");
-        setBanner(esc(p.name) + " ran <strong>Hooch</strong> for +$4, rolled a " + r + " and the COs found it. Heat +3 and skips the next move.", "warn");
+        setBanner(esc(p.name) + " ran <strong>Hooch</strong> for +$4, rolled a " + r + " and the COs found it. Heat +3, and the next move is skipped.", "warn");
       } else {
         setBanner(esc(p.name) + " ran <strong>Hooch</strong> for +$4 and rolled a " + r + ". Nobody found it.", "good");
       }
