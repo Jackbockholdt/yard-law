@@ -2697,7 +2697,7 @@ html, body { overflow-x: hidden; }
       bar.hidden = true;
       return;
     }
-    const bits = racers.map((p) => (p.human ? "You" : p.name) + " " + stampCount(p) + "/3 Stamps");
+    const bits = racers.map((p) => (p.human && humanCount() <= 1 ? "You" : p.name) + " " + stampCount(p) + "/3 Stamps");
     bar.textContent = "PAROLE RACE — " + bits.join(" · ") + " — first to the Gate walks!";
     bar.hidden = false;
     bar.classList.add("show");
