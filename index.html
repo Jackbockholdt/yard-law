@@ -2386,6 +2386,7 @@ html, body { overflow-x: hidden; }
       state.handoff = false;
     }
     if (isHuman(p)) state.lastHumanId = p.id;
+    if (checkWin(p)) return;
     state.turn += 1;
     state.phase = "turn";
     state.dest = null;
