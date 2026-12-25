@@ -6,6 +6,13 @@
   <meta name="theme-color" content="#0c0e11">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>YARD LAW — A Prison Board Game</title>
+  <meta name="description" content="Prison-yard board game for 2 to 6. Earn 3 Clean Paper Stamps and walk out the Parole Gate before your Heat hits 10. Free in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="YARD LAW — A Prison Board Game">
+  <meta property="og:description" content="Earn 3 Clean Paper Stamps and walk out the Parole Gate before your Heat hits 10. Play free in your browser, solo or pass-and-play.">
+  <meta property="og:url" content="https://jackbockholdt.github.io/yard-law/">
+  <meta property="og:image" content="https://jackbockholdt.github.io/yard-law/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- YARD-LAW-POLISH-V4 -->
   <style>
 /* YARD-LAW-POLISH-V4 */
@@ -379,6 +386,29 @@ button, .cta, .chip, .choice, .skip, .tour-btn {
 .mini-card.contraband .k { color: #ff8d6a; }
 .mini-card .n { font-size: 12px; font-weight: 800; }
 #primary-cta { margin: 0; }
+.mini-card { max-width: 172px; }
+.mini-card .t { font-size: 10.5px; line-height: 1.3; color: var(--muted); margin-top: 3px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mini-card:not([disabled]) { border-color: var(--gold-dk); box-shadow: 0 0 0 1px rgba(224,195,106,.25); }
+.mini-card[disabled] { opacity: .85; }
+#seats { flex: 0 0 auto; display: flex; gap: 6px; overflow-x: auto; padding: 6px 10px 0; scrollbar-width: none; }
+#seats::-webkit-scrollbar { display: none; }
+#seats:empty { display: none; }
+.seat { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 6px; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.seat .dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px #000; }
+.seat b { color: var(--ink); font-weight: 800; }
+.seat b small { font-size: 8.5px; letter-spacing: .12em; color: var(--muted); }
+.seat .cs { color: var(--cash); }
+.seat .st { color: var(--stamp); }
+.seat .ht { color: #ff8d8d; }
+.seat.cur { border-color: var(--gold); color: var(--ink); box-shadow: inset 0 0 0 1px var(--gold), 0 0 12px rgba(224,195,106,.25); }
+.seat.out { opacity: .4; text-decoration: line-through; }
+.handoff { text-align: center; }
+.handoff .dot { display: inline-block; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 3px var(--gold), 0 2px 6px #000; margin: 4px 0 10px; }
+.handoff p { font-size: 17px; margin: 4px 0; }
+.handoff .fine { font-size: 13px; }
+.buy-link { display: block; text-align: center; margin: 14px 0 4px; color: var(--gold-2); font-weight: 800; font-size: 14px; text-decoration: none; border: 1px dashed var(--gold-dk); border-radius: 12px; padding: 12px; }
+.buy-link:hover { background: #2c2616; }
+.share-btn { display: block; width: 100%; background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 13px; padding: 10px; text-decoration: underline; cursor: pointer; }
 #secondary-cta {
   display: none;
   margin: 8px 0 0;
@@ -733,7 +763,7 @@ html, body { overflow-x: hidden; }
 
   </style>
 </head>
-<body data-build="polish-v4">
+<body data-build="polish-v5">
   <section id="screen-start" class="screen on">
     <div class="kicker">Prison Board · Jack Bockholdt</div>
     <h1>YARD LAW</h1>
@@ -745,13 +775,15 @@ html, body { overflow-x: hidden; }
     </div>
     <button type="button" id="play-now" class="cta primary" data-testid="play-now">PLAY NOW (1v1 Quick Game vs Bot)</button>
     <button type="button" id="custom-players" class="cta ghost" data-testid="custom-players">Custom Players (2–6)</button>
-    <p class="fine">A 10-minute prison-yard game. Face off with rivals, play action cards, and pick your risks.</p>
+    <p class="fine">A 10-minute prison-yard game for 2 to 6. Play a bot, or pass one phone around with friends.</p>
+    <a class="buy-link" href="https://bockholdt.gumroad.com/l/yard-law" target="_blank" rel="noopener">Want the full table game? Print-and-play bundle, $9.99 &rarr;</a>
+    <button type="button" class="share-btn" data-share>Share Yard Law with a friend</button>
   </section>
 
   <section id="screen-custom" class="screen" hidden>
     <button type="button" id="back-start" class="back">← Back</button>
     <h1>YARD LAW</h1>
-    <p class="who">Pick 2–6 seats. Seat 1 is <b>you</b>. Other seats start as bots — uncheck to make them human.</p>
+    <p class="who">Pick 2–6 seats. Seat 1 is <b>you</b>. Other seats start as bots. Uncheck <b>Bot</b> to make a seat human: you pass the phone between turns, and each player's cards stay hidden.</p>
     <div class="row-count" role="group" aria-label="Player count">
       <button type="button" data-n="2" class="on">2</button>
       <button type="button" data-n="3">3</button>
@@ -775,6 +807,7 @@ html, body { overflow-x: hidden; }
         <button type="button" id="btn-sound" data-testid="sound-btn" aria-label="Sound off">🔇</button>
       </div>
     </header>
+    <div id="seats" aria-label="Turn order"></div>
     <div id="race-bar" hidden data-testid="race-bar"></div>
     <div id="board-wrap">
       <div id="board" aria-label="Yard Law board"></div>
@@ -812,6 +845,8 @@ html, body { overflow-x: hidden; }
       <h2 id="victory-name">Walks out king</h2>
       <p id="victory-detail"></p>
       <button type="button" id="rematch" class="cta primary" data-testid="rematch">PLAY AGAIN</button>
+      <a class="buy-link" href="https://bockholdt.gumroad.com/l/yard-law" target="_blank" rel="noopener">Take it to the table: print-and-play bundle, $9.99 &rarr;</a>
+      <button type="button" class="share-btn" data-share>Challenge a friend</button>
     </div>
   </div>
 
@@ -980,7 +1015,12 @@ html, body { overflow-x: hidden; }
   function playerById(id) { return state.players.find((p) => p.id === id); }
   function isHuman(p) { return p && p.human; }
   function isBot(p) { return p && !p.human; }
-  function you() { return state.players.find((p) => p.human) || state.players[0]; }
+  function you() {
+    const cur = currentPlayer();
+    if (cur && cur.human) return cur;
+    return state.players.find((p) => p.id === state.lastHumanId) || state.players.find((p) => p.human) || state.players[0];
+  }
+  function humanCount() { return state.players.filter((p) => p.human && !p.eliminated).length; }
   function stampCount(p) { return (p.stamps.yard ? 1 : 0) + (p.stamps.commissary ? 1 : 0) + (p.stamps.block ? 1 : 0); }
   function hasAllStamps(p) { return stampCount(p) === 3; }
   function missingStamps(p) {
@@ -2332,6 +2372,18 @@ html, body { overflow-x: hidden; }
     if (state.winner || state.phase === "over") return;
     const p = currentPlayer();
     if (!p || p.eliminated) { await endTurn(); return; }
+    if (isHuman(p) && humanCount() > 1 && state.lastHumanId && state.lastHumanId !== p.id) {
+      state.handoff = true;
+      render();
+      await showModal({
+        title: "Pass to " + p.name,
+        html: "<div class='handoff'><span class='dot' style='background:" + tokenDef(p.token).color + "'></span><p>Hand the phone to <strong>" + esc(p.name) + "</strong>.</p><p class='fine'>Everybody else, eyes off. Your cards stay hidden until you tap.</p></div>",
+        actor: p,
+        actions: [{ label: "I'm " + p.name + " \u2014 show my turn", value: true, primary: true }]
+      });
+      state.handoff = false;
+    }
+    if (isHuman(p)) state.lastHumanId = p.id;
     state.turn += 1;
     state.phase = "turn";
     state.dest = null;
@@ -2595,6 +2647,7 @@ html, body { overflow-x: hidden; }
 
   function render() {
     renderHUD();
+    renderSeats();
     renderBoard();
     renderHand();
     renderPlayCard();
@@ -2618,6 +2671,22 @@ html, body { overflow-x: hidden; }
     if (stamps) stamps.textContent = stampCount(p) + "/3";
     const heatCell = heat && heat.closest(".stat");
     if (heatCell) heatCell.classList.toggle("hot", (p.heat || 0) >= 7);
+  }
+  function renderSeats() {
+    const box = $("#seats");
+    if (!box) return;
+    const cur = currentPlayer();
+    box.innerHTML = state.players.map((p) => {
+      const t = tokenDef(p.token);
+      return '<div class="seat' + (cur && cur.id === p.id ? " cur" : "") + (p.eliminated ? " out" : "") + '">' +
+        '<span class="dot" style="background:' + t.color + '"></span>' +
+        '<b>' + esc(p.name) + (isBot(p) ? ' <small>BOT</small>' : '') + '</b>' +
+        '<span class="cs">$' + p.cred + '</span>' +
+        '<span class="st">' + stampCount(p) + '/3</span>' +
+        '<span class="ht">Heat ' + (p.heat || 0) + '</span></div>';
+    }).join("");
+    const on = box.querySelector(".seat.cur");
+    if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {} }
   }
   function renderRace() {
     const bar = $("#race-bar");
@@ -2680,11 +2749,11 @@ html, body { overflow-x: hidden; }
     const box = $("#hand-mini");
     if (!box) return;
     const p = you();
-    if (!p || !isHuman(p) || !p.hand.length) { box.innerHTML = ""; return; }
+    if (!p || !isHuman(p) || !p.hand.length || state.handoff) { box.innerHTML = ""; return; }
     const yourTurn = currentPlayer() && currentPlayer().id === p.id && !state.winner && state.phase !== "over";
     box.innerHTML = p.hand.map((c) => {
       const play = yourTurn && canPlayFromHand(c);
-      return '<button type="button" class="mini-card ' + (c.deck || "") + '" data-card="' + c.id + '"' + (play ? "" : " disabled") + '><div class="k">' + esc(c.deck) + '</div><div class="n">' + esc(c.name) + "</div></button>";
+      return '<button type="button" class="mini-card ' + (c.deck || "") + '" data-card="' + c.id + '" title="' + esc(c.text || "") + '"' + (play ? "" : " disabled") + '><div class="k">' + esc(c.deck) + (play ? " \u00b7 tap to play" : "") + '</div><div class="n">' + esc(c.name) + '</div><div class="t">' + esc(c.text || "") + "</div></button>";
     }).join("");
     box.querySelectorAll("button[data-card]:not([disabled])").forEach((btn) => {
       btn.addEventListener("click", function () { playHandCard(btn.getAttribute("data-card")); });
@@ -2784,6 +2853,8 @@ html, body { overflow-x: hidden; }
     state.busy = false;
     state.pickBetterRoll = false;
     state.humanId = (players.find((p) => p.human) || players[0]).id;
+    state.lastHumanId = null;
+    state.handoff = false;
     players.forEach((p) => {
       const c = draw("hustle");
       if (c) giveCard(p, c);
@@ -2833,6 +2904,22 @@ html, body { overflow-x: hidden; }
     startGame(players);
   }
 
+  function shareGame(btn) {
+    const url = "https://jackbockholdt.github.io/yard-law/";
+    const data = { title: "YARD LAW", text: "Prison-yard board game: earn 3 Clean Paper Stamps and walk out the Parole Gate before your Heat hits 10. Free in your browser.", url: url };
+    const done = function () {
+      if (!btn) return;
+      const was = btn.textContent;
+      btn.textContent = "Link copied";
+      setTimeout(function () { btn.textContent = was; }, 1800);
+    };
+    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, done); return; }
+    const inp = document.createElement("input");
+    inp.value = url; document.body.appendChild(inp); inp.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    inp.remove(); done();
+  }
   function showScreen(id) {
     $$(".screen").forEach((s) => {
       const on = s.id === "screen-" + id;
@@ -2973,6 +3060,7 @@ html, body { overflow-x: hidden; }
       fn();
     });
     if (rules) rules.addEventListener("click", showRules);
+    $$("[data-share]").forEach(function (b) { b.addEventListener("click", function () { shareGame(b); }); });
     const sound = $("#btn-sound");
     if (sound) sound.addEventListener("click", toggleSound);
     const playCard = $("#play-card");
