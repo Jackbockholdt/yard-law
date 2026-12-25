@@ -765,11 +765,11 @@ html, body { overflow-x: hidden; }
 
   </style>
 </head>
-<body data-build="polish-v5">
+<body data-build="polish-v6">
   <section id="screen-start" class="screen on">
     <div class="kicker">Prison Board · Jack Bockholdt</div>
     <h1>YARD LAW</h1>
-    <p class="hook">Earn 3 Clean Paper Stamps &amp; walk out the Parole Gate before your Heat hits 10.</p>
+    <p class="hook">Hustle the yard, earn your 3 stamps, and make parole before anybody else.</p>
     <div class="pills" aria-label="How to play">
       <div class="pill"><span class="n">1</span> Roll &amp; Move</div>
       <div class="pill"><span class="n">2</span> Earn 3 Stamps (Yard, Commissary, Block)</div>
@@ -969,7 +969,9 @@ html, body { overflow-x: hidden; }
     { type: "inside_tip", name: "Inside Tip", text: "Collect $1 Cash and draw 1 Hustle card.", copies: 3 },
     { type: "clean_hands", name: "Clean Hands", text: "If you hold no Contraband, collect $3. Otherwise collect $1.", copies: 2 },
     { type: "kingpin_tax", name: "Kingpin Tax", text: "Take $1 from the Kingpin. If you are the Kingpin, collect $2 from the bank.", copies: 2 },
-    { type: "wildcard_swap", name: "Wildcard Swap", text: "Swap 1 card from your hand with a random card from another player.", copies: 2 }
+    { type: "wildcard_swap", name: "Wildcard Swap", text: "Swap 1 card from your hand with a random card from another player.", copies: 2 },
+    { type: "kitchen_connect", name: "Kitchen Connect", text: "You work the kitchen, and somebody packs out sugar and juice for you. Collect $2 and draw 1 Contraband card.", copies: 2 },
+    { type: "tattoo_shop", name: "Cell Tattoo Shop", text: "Run a homemade tattoo shop. Collect $1 from every other player. Take +1 Heat.", copies: 2 }
   ];
   const CONTRABAND_TYPES = [
     { type: "alibi", name: "Alibi", text: "Flash to cancel a Shakedown or a Snitch aimed at you." },
@@ -977,6 +979,7 @@ html, body { overflow-x: hidden; }
     { type: "skeleton_key", name: "Skeleton Key", text: "Walk out of The Hole for free, or advance 1 extra Parole Gate step." },
     { type: "burn_notice", name: "Burn Notice", text: "Force an opponent to discard 1 Contraband or drop back 1 Parole Gate step." }
   ];
+  const HOOCH = { type: "hooch_run", name: "Hooch Run", text: "Brew a batch in your cell. Collect $4 now. Then roll one die: on a 1 or 2 the COs find it. Take +3 Heat and skip your next move.", copies: 3 };
   const LOCKDOWN_TYPES = [
     { type: "north_raid", name: "North Wing Raid", text: "The North wing is frozen for one full round.", side: "N" },
     { type: "east_raid", name: "East Wing Raid", text: "The East wing is frozen for one full round.", side: "E" },
@@ -989,7 +992,10 @@ html, body { overflow-x: hidden; }
     { type: "siren_shift", name: "Siren Shift", text: "If a lockdown is active, rotate it clockwise. Otherwise freeze this player's side.", side: "SHIFT" },
     { type: "yard_sweep", name: "Yard Sweep", text: "Freeze the Kingpin's current side (or a side of your choice if there is no Kingpin).", side: "KINGPIN" },
     { type: "hard_time", name: "Hard Time", text: "Choose a side to freeze. You collect $1 Cash as the yard locks down.", side: "CHOOSE_BONUS" },
-    { type: "false_alarm", name: "False Alarm", text: "Plant the Siren on a side you choose. The first player there this round acts free.", side: "CHOOSE_FREE" }
+    { type: "false_alarm", name: "False Alarm", text: "Plant the Siren on a side you choose. The first player there this round acts free.", side: "CHOOSE_FREE" },
+    { type: "chow_line_beef", name: "Chow Line Beef", text: "A fight breaks out in the chow line and you end up in the infirmary. Gain +2 Respect, take +2 Heat, and skip your next move.", side: "EVENT" },
+    { type: "tactical_sweep", name: "Tactical Team Sweep", text: "The tactical team marches the block. Every player holding Contraband discards 1 Contraband card and takes +2 Heat.", side: "EVENT" },
+    { type: "baby_powder", name: "Baby Powder Scare", text: "Staff think something is in the air and lock the whole house down. Every player loses $1. Turns out it was baby powder.", side: "EVENT" }
   ];
 
   const ACTION_TYPES = [
@@ -1129,6 +1135,7 @@ html, body { overflow-x: hidden; }
     CONTRABAND_TYPES.forEach((c) => {
       for (let i = 0; i < 5; i++) contraband.push({ id: uid("c"), deck: "contraband", type: c.type, name: c.name, text: c.text });
     });
+    for (let i = 0; i < HOOCH.copies; i++) contraband.push({ id: uid("c"), deck: "contraband", type: HOOCH.type, name: HOOCH.name, text: HOOCH.text });
     const lockdown = [];
     LOCKDOWN_TYPES.forEach((l) => {
       lockdown.push({ id: uid("l"), deck: "lockdown", type: l.type, name: l.name, text: l.text, side: l.side });
@@ -1476,6 +1483,30 @@ html, body { overflow-x: hidden; }
     return val || "N";
   }
 
+  function resolveLockdownEvent(actor, card) {
+    if (card.type === "chow_line_beef") {
+      addRespect(actor, 2);
+      actor.skipMove = true;
+      addHeat(actor, 2, "Chow Line Beef");
+      setBanner("Lockdown — <strong>Chow Line Beef</strong>. " + esc(actor.name) + " lands in the infirmary: +2 Respect, +2 Heat, and skips the next move.", "warn");
+    } else if (card.type === "tactical_sweep") {
+      const hit = [];
+      livingPlayers().forEach((p) => {
+        const cons = cardsOf(p, "contraband");
+        if (!cons.length) return;
+        const drop = cons[randInt(cons.length)];
+        const i = p.hand.indexOf(drop);
+        if (i >= 0) p.hand.splice(i, 1);
+        discardCard(drop);
+        hit.push(p);
+      });
+      hit.forEach((p) => addHeat(p, 2, "Tactical Team Sweep"));
+      setBanner("Lockdown — <strong>Tactical Team Sweep</strong>. " + (hit.length ? hit.map((p) => esc(p.name)).join(", ") + " dropped 1 Contraband and took +2 Heat." : "Nobody was holding, so the sweep came up empty."), "warn");
+    } else if (card.type === "baby_powder") {
+      livingPlayers().forEach((p) => loseCash(p, 1, "Baby Powder Scare"));
+      setBanner("Lockdown — <strong>Baby Powder Scare</strong>. The house locks down and everybody loses $1. Turns out it was baby powder.", "warn");
+    }
+  }
   async function resolveLockdownCard(actor) {
     let card = draw("lockdown");
     if (!card) {
@@ -1487,6 +1518,7 @@ html, body { overflow-x: hidden; }
     }
     await showCardModal(card, actor, "OK");
     discardCard(card);
+    if (card.side === "EVENT") { resolveLockdownEvent(actor, card); render(); return; }
     let side = card.side;
     if (side === "CHOOSE" || side === "CHOOSE_BONUS" || side === "CHOOSE_FREE") {
       side = await chooseSide(card.name, "<p>" + esc(card.text) + "</p>", actor);
@@ -2196,7 +2228,7 @@ html, body { overflow-x: hidden; }
     if (!p || p.eliminated || !isHuman(p)) return;
     const playable = p.hand.filter((c) => {
       if (c.deck === "hustle") return true;
-      if (c.deck === "contraband" && (c.type === "burn_notice" || (c.type === "skeleton_key" && p.parole > 0 && hasAllStamps(p)))) return true;
+      if (c.deck === "contraband" && (c.type === "burn_notice" || c.type === "hooch_run" || (c.type === "skeleton_key" && p.parole > 0 && hasAllStamps(p)))) return true;
       return false;
     });
     if (!playable.length) return;
@@ -2283,6 +2315,21 @@ html, body { overflow-x: hidden; }
         else { addCash(p, 2); setBanner(esc(p.name) + " played <strong>Kingpin Tax</strong> and collected +$2 as Kingpin (or there is none).", "good"); }
         break;
       }
+      case "kitchen_connect": {
+        addCash(p, 2);
+        const c = draw("contraband");
+        giveCard(p, c);
+        setBanner(esc(p.name) + " played <strong>Kitchen Connect</strong> — +$2 Cash" + (c ? " and a Contraband card." : "."), "good");
+        break;
+      }
+      case "tattoo_shop": {
+        const others = livingPlayers().filter((x) => x.id !== p.id);
+        let got = 0;
+        others.forEach((x) => { got += stealCash(x, p, 1, "tattoo shop") || 0; });
+        addHeat(p, 1, "Cell Tattoo Shop");
+        setBanner(esc(p.name) + " played <strong>Cell Tattoo Shop</strong> — collected $1 from every other player. Heat +1.", "good");
+        break;
+      }
       case "wildcard_swap": {
         const others = livingPlayers().filter((x) => x.id !== p.id && x.hand.length && !allianceBetween(p, x));
         if (!p.hand.length || !others.length) { setBanner(esc(p.name) + " played <strong>Wildcard Swap</strong> — no swap available.", "warn"); break; }
@@ -2306,6 +2353,16 @@ html, body { overflow-x: hidden; }
       p.parole += 1;
       setBanner(esc(p.name) + " used a <strong>Skeleton Key</strong> to advance to <strong>" + esc(PAROLE[p.parole - 1].name) + "</strong>.", "good");
       checkWin(p);
+    } else if (card.type === "hooch_run") {
+      addCash(p, 4);
+      const r = rollDie();
+      if (r <= 2) {
+        p.skipMove = true;
+        addHeat(p, 3, "Hooch Run");
+        setBanner(esc(p.name) + " ran <strong>Hooch</strong> for +$4, rolled a " + r + " and the COs found it. Heat +3 and skips the next move.", "warn");
+      } else {
+        setBanner(esc(p.name) + " ran <strong>Hooch</strong> for +$4 and rolled a " + r + ". Nobody found it.", "good");
+      }
     } else if (card.type === "burn_notice") {
       const others = livingPlayers().filter((x) => x.id !== p.id);
       const t = await pickPlayer(p, others, "Burn Notice — target who?", "steal");
@@ -2515,6 +2572,12 @@ html, body { overflow-x: hidden; }
     setBanner((isBot(p) ? "<strong>" + esc(p.name) + "</strong> rolled <strong>" + total + "</strong> — moving to <strong>" + esc(spaceName(move.dest)) + "</strong>." : "You rolled <strong>" + d1 + " + " + d2 + " = " + total + "</strong> — moving to <strong>" + esc(spaceName(move.dest)) + "</strong>."), "");
     render();
     await animateDice(d1, d2);
+    if (state.doubles && p.parole === 0) {
+      setBanner("<strong>Doubles!</strong> The Siren sounds — Lockdown card first.", "warn");
+      render();
+      await resolveLockdownCard(p);
+      if (state.winner || p.eliminated) { if (!state.winner) await endTurn(); return; }
+    }
     await doMove(p, total, "roll");
     if (!state.winner && !p.eliminated) {
       if (state.doubles && p.parole === 0 && !p.skipMove) {
@@ -2745,7 +2808,7 @@ html, body { overflow-x: hidden; }
   function canPlayFromHand(card) {
     if (!card) return false;
     if (card.deck === "hustle") return true;
-    if (card.deck === "contraband" && (card.type === "burn_notice" || (card.type === "skeleton_key" && currentPlayer() && currentPlayer().parole > 0 && hasAllStamps(currentPlayer())))) return true;
+    if (card.deck === "contraband" && (card.type === "burn_notice" || card.type === "hooch_run" || (card.type === "skeleton_key" && currentPlayer() && currentPlayer().parole > 0 && hasAllStamps(currentPlayer())))) return true;
     return false;
   }
   function renderHand() {
@@ -3087,7 +3150,7 @@ html, body { overflow-x: hidden; }
   document.addEventListener("DOMContentLoaded", function () {
     bindUI();
     showScreen("start");
-    setBanner("Earn 3 Clean Paper Stamps & walk out the Parole Gate before your Heat hits 10.", "");
+    setBanner("Hustle the yard, earn your 3 stamps, and make parole before anybody else.", "");
     renderSoundBtn();
     window.__YARD_LAW__ = state;
     window.__YL_FORCE_DICE__ = forceDice;
