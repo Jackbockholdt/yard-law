@@ -765,7 +765,7 @@ html, body { overflow-x: hidden; }
 
   </style>
 </head>
-<body data-build="polish-v6">
+<body data-build="polish-v7">
   <section id="screen-start" class="screen on">
     <div class="kicker">Prison Board · Jack Bockholdt</div>
     <h1>YARD LAW</h1>
@@ -858,7 +858,7 @@ html, body { overflow-x: hidden; }
       <ul>
         <li>Roll the dice and move around the 16-space yard.</li>
         <li>Earn all 3 Clean Paper Stamps: Yard, Commissary, and Block.</li>
-        <li>Step through the Parole Gate and reach Walk Out Free with at least $10 Cash.</li>
+        <li>Step through the Parole Gate and reach Walk Out Free with at least $10 Cash. Short on Cash? Wait there and collect $1 each turn until you have $10.</li>
         <li>If your Heat hits 10 — or you drop to $0 Cash — you are Busted back to Intake with $2.</li>
         <li>On key spaces, pick Play It Safe or Run the Hustle — bigger payoff, more Heat.</li>
         <li>Land on or pass a rival to trigger a Rival Face-Off. They will come at you too.</li>
@@ -2416,8 +2416,8 @@ html, body { overflow-x: hidden; }
       render();
       if (p.parole === 4) {
         if (p.cred >= 10 && (p.heat || 0) < 10) { checkWin(p); return; }
-        await confirmInfo("Walk Out Free", "<p>You reached Walk Out Free, but you need at least <strong>$10 Cash</strong> and Heat under 10 to walk. Stay here and keep hustling, or get sent back if you bust.</p>", p);
-        setBanner("<strong>" + esc(p.name) + "</strong> is on Walk Out Free but still needs $10 Cash and Heat under 10.", "warn");
+        await confirmInfo("Walk Out Free", "<p>You reached Walk Out Free, but you need at least <strong>$10 Cash</strong> to walk. Wait here and collect <strong>$1</strong> at the start of each of your turns until you have $10.</p>", p);
+        setBanner("<strong>" + esc(p.name) + "</strong> is on Walk Out Free and collects $1 a turn until they have $10.", "warn");
         return;
       }
       const atk = livingPlayers().filter((x) => x.id !== p.id && x.parole === 0 && !allianceBetween(p, x));
@@ -2451,6 +2451,21 @@ html, body { overflow-x: hidden; }
     expireAlliancesFor(p);
     if (state.lockdown.expiresAt != null && state.turn >= state.lockdown.expiresAt) clearLockdown();
     render();
+    if (p.parole === 4) {
+      addCash(p, 1);
+      setBanner("<strong>" + esc(p.name) + "</strong> waits on Walk Out Free and collects <strong>$1</strong> (now $" + p.cred + ").", "good");
+      render();
+      if (checkWin(p)) return;
+      if (isBot(p) && (p.actions || []).length) {
+        await maybeBotPlayAction(p);
+        if (state.winner || p.eliminated) { if (!state.winner) await endTurn(); return; }
+      }
+      if (p.parole === 4) {
+        await waitContinue(p, "END TURN");
+        await endTurn();
+        return;
+      }
+    }
     if (p.skipMove) {
       p.skipMove = false;
       setBanner("<strong>" + esc(p.name) + "</strong> skips this move (The Hole).", "warn");
@@ -3084,7 +3099,7 @@ html, body { overflow-x: hidden; }
       html: "<ol class='rules'>" +
         "<li>Roll the dice and move around the 16-space yard.</li>" +
         "<li>Earn all 3 Clean Paper Stamps: Yard, Commissary, and Block.</li>" +
-        "<li>Step through the Parole Gate and reach Walk Out Free with at least $10 Cash.</li>" +
+        "<li>Step through the Parole Gate and reach Walk Out Free with at least $10 Cash. Short on Cash? Wait there and collect $1 each turn until you have $10.</li>" +
         "<li>If your Heat hits 10 — or you drop to $0 Cash — you are Busted back to Intake with $2.</li>" +
         "<li>On key spaces, pick <strong>Play It Safe</strong> or <strong>Run the Hustle</strong> — bigger payoff, more Heat.</li>" +
         "<li>Land on or pass a rival to trigger a <strong>Rival Face-Off</strong>. They will come at you too.</li>" +
